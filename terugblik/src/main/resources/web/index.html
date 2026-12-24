@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terugblik</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<header>
+  <h1>Terugblik</h1>
+  <p id="wie"></p>
+</header>
+<main>
+  <section id="login" hidden>
+    <h2>Log in vanuit het spel</h2>
+    <p>Typ <code>/tb web</code> in Minecraft en klik op de link.</p>
+  </section>
+  <div id="app" hidden>
+    <form id="filter">
+      <label>Tijd
+        <select name="tijd">
+          <option value="1h">Laatste uur</option>
+          <option value="6h">Laatste 6 uur</option>
+          <option value="1d" selected>Laatste dag</option>
+          <option value="7d">Laatste week</option>
+          <option value="30d">Laatste 30 dagen</option>
+        </select>
+      </label>
+      <label>Soort
+        <select name="soort">
+          <option value="">Alles</option>
+          <option value="blok">Blokken</option>
+          <option value="kist">Kisten en ovens</option>
+          <option value="mob">Mobs</option>
+          <option value="chat" class="chat">Chat</option>
+          <option value="command" class="chat">Commands</option>
+        </select>
+      </label>
+      <label>Speler <input name="speler" autocomplete="off" placeholder="Steve"></label>
+      <label>Item of tekst <input name="tekst" autocomplete="off" placeholder="diamond"></label>
+      <label class="kort">Vanaf aantal <input name="min" type="number" min="1" placeholder="1"></label>
+      <button>Zoeken</button>
+    </form>
+    <div class="vlakken">
+      <section>
+        <h2>Gebeurtenissen</h2>
+        <p id="status" role="status"></p>
+        <div class="tabel"><table>
+          <thead><tr><th>Wanneer</th><th>Wie</th><th>Wat</th><th>Waar</th></tr></thead>
+          <tbody id="regels"></tbody>
+        </table></div>
+      </section>
+      <section>
+        <h2>Meeste blokken gebroken</h2>
+        <p class="stil">In dezelfde periode. Klik op een naam om te filteren.</p>
+        <ol id="spelers"></ol>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

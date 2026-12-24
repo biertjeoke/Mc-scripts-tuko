@@ -1,0 +1,18 @@
+# Zo lang moet je stilstaan voor een teleport, in seconden.
+stilstaan: 3
+
+# Na zoveel seconden vervalt een verzoek van /tpa of /tpahere.
+verzoek-verloopt: 60
+
+rtp:
+  # Afstand tot het midden van de wereld, in blokken.
+  minimaal: 500
+  maximaal: 5000
+  # Zoveel seconden tussen twee keer /rtp.
+  wachttijd: 60
+  # In deze werelden werkt /rtp.
+  werelden: [world]
+
+# Discord-kanaal voor de logs, via DiscordSRV. Leeg = uit.
+# Alles staat ook in plugins/Reizen/reizen.log.
+discord-kanaal: server-logs

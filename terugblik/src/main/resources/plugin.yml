@@ -1,0 +1,30 @@
+name: Terugblik
+version: 0.5.0
+main: nl.mcscripts.terugblik.Terugblik
+api-version: '1.21'
+description: Logt wat er op de server gebeurt en draait het terug zonder items te dupliceren
+softdepend: [DiscordSRV, Towny, Lands, WorldEdit, FastAsyncWorldEdit]
+commands:
+  tb:
+    description: Terugblik
+    usage: /tb help
+  rollbackp:
+    description: Geeft terug wat iemand verloor of in kisten legde
+    usage: /rollbackp <speler> <tijd>
+    permission: terugblik.rollback
+  invclear:
+    description: Leegt een inventory en bewaart hem
+    usage: /invclear [speler]
+    permission: terugblik.invclear
+  invclearundo:
+    description: Zet een geleegde inventory terug
+    usage: /invclearundo [speler]
+    permission: terugblik.invclear
+permissions:
+  terugblik.invclear: {description: Inventory van spelers legen en terugzetten, default: op}
+  terugblik.bekijk: {description: Logs bekijken en zoeken, default: op}
+  terugblik.chat: {description: Ook chat en commands van spelers bekijken, default: op}
+  terugblik.rollback: {description: Rollbacks in een straal of gebied, default: op}
+  terugblik.globaal: {description: Rollbacks in een hele wereld, default: false}
+  terugblik.forceer: {description: Kisten meteen vol terugzetten, default: false}
+  terugblik.eigen: {description: Alleen eigen wijzigingen terugdraaien, default: false}

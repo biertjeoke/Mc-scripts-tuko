@@ -1,0 +1,15 @@
+name: AntiXray
+version: 0.1.0
+main: nl.mcscripts.antixray.AntiXray
+api-version: '1.21'
+description: Verbergt erts voor x-ray en meldt spelers die verdacht veel vinden
+softdepend: [DiscordSRV]
+commands:
+  xray:
+    description: Bescherming tegen x-ray
+    usage: /xray help
+    permission: antixray.bekijk
+permissions:
+  antixray.bekijk: {description: Cijfers van spelers bekijken, default: op}
+  antixray.meldingen: {description: Een melding krijgen bij een verdachte speler, default: op}
+  antixray.beheer: {description: De bescherming aan- en uitzetten, default: op}

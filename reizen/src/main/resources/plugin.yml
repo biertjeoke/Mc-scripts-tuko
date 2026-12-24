@@ -1,0 +1,17 @@
+name: Reizen
+version: 0.1.0
+main: nl.mcscripts.reizen.Reizen
+api-version: '1.21'
+description: Teleporteren naar spelers, terug naar je vorige plek of naar een willekeurige plek
+softdepend: [DiscordSRV]
+commands:
+  back: {description: Terug naar waar je doodging of vandaan kwam, usage: /back}
+  top: {description: Naar het hoogste blok boven je, usage: /top, permission: reizen.top}
+  rtp: {description: Naar een willekeurige veilige plek, aliases: [tpr, wild], usage: /rtp}
+  tpa: {description: Vraagt of je naar iemand toe mag, usage: '/tpa <speler>, /tpa accept of /tpa deny'}
+  tpahere: {description: Vraagt of iemand naar jou komt, usage: /tpahere <speler>}
+  tpaccept: {description: Accepteert een verzoek, aliases: [tpyes], usage: '/tpaccept [speler]'}
+  tpdeny: {description: Weigert een verzoek, aliases: [tpno], usage: '/tpdeny [speler]'}
+permissions:
+  reizen.top: {description: /top gebruiken, default: op}
+  reizen.geen-wachttijd: {description: Vaker achter elkaar /rtp gebruiken, default: op}

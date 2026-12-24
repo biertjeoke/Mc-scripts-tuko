@@ -1,0 +1,20 @@
+# Wanneer krijgt staff een melding?
+# Gewoon tunnels graven levert ongeveer een diamant-ader per 200 tot 400 blokken op.
+# Iemand met x-ray graaft recht op erts af en heeft er veel minder nodig.
+melding:
+  # Zoveel aders achter elkaar...
+  aders: 6
+  # ...met gemiddeld minder dan dit aantal gegraven blokken per ader...
+  blokken-per-ader: 60
+  # ...binnen zoveel uur.
+  uren: 3
+  # Zoveel minuten tussen twee meldingen over dezelfde speler.
+  pauze: 10
+
+# Op dit erts wordt gelet. Diepslate-versies tellen vanzelf mee.
+erts: [DIAMOND_ORE, ANCIENT_DEBRIS, EMERALD_ORE]
+
+bewaar-dagen: 30
+
+# Discord-kanaal voor meldingen, via DiscordSRV. Leeg = uit.
+discord-kanaal: staff-logs

@@ -1,0 +1,49 @@
+# Logs ouder dan dit aantal dagen worden automatisch verwijderd. 0 = nooit.
+bewaar-dagen: 30
+
+# Logs van hoppers mogen eerder weg, want dat zijn er veel.
+bewaar-dagen-hoppers: 3
+
+# Wat er naast blokken en kisten wordt gelogd.
+# Hoppers worden per kist per 5 minuten samengevat.
+log-hoppers: true
+log-mobs: true
+log-chat: true
+log-commands: true
+
+# Van deze commands wordt alleen de naam bewaard, omdat er een wachtwoord
+# of priveberichten in kunnen staan.
+verberg-commands: [login, l, register, reg, changepassword, unregister, 2fa, msg, tell, w, whisper, r, reply, m, pm, mail]
+
+# Een /fill of /clone die meer blokken verandert, wordt niet gelogd.
+max-fill: 100000
+
+# Grootste straal zonder de permission terugblik.globaal.
+max-straal: 100
+
+# Blokken die niet gelogd worden, zodat farms de database niet vullen.
+negeer-blokken: [SUGAR_CANE, BAMBOO, KELP, KELP_PLANT, WHEAT, CARROTS, POTATOES, BEETROOTS, NETHER_WART]
+
+# Deze blokken komen alleen terug als de drops bij de dader of op de grond zijn
+# teruggevonden. Gewone blokken komen altijd terug: wat er dan nog mist, moet
+# de dader later inleveren.
+waardevol: [DIAMOND_BLOCK, EMERALD_BLOCK, GOLD_BLOCK, IRON_BLOCK, NETHERITE_BLOCK, ANCIENT_DEBRIS, BEACON, DRAGON_EGG, ENCHANTING_TABLE,
+  COAL_ORE, DEEPSLATE_COAL_ORE, COPPER_ORE, DEEPSLATE_COPPER_ORE, IRON_ORE, DEEPSLATE_IRON_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, LAPIS_ORE, DEEPSLATE_LAPIS_ORE, REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE, DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, NETHER_GOLD_ORE, NETHER_QUARTZ_ORE]
+
+# Zoekt gedropte items binnen dit aantal blokken.
+zoek-op-grond: 16
+
+# Slaat claims van Towny en Lands over.
+claims-overslaan: true
+
+# Discord-kanaal voor rollbacks, via DiscordSRV. Leeg = uit.
+discord-kanaal: staff-logs
+
+# Webpagina om logs te bekijken. Je logt in met /tb web in het spel.
+# Met 127.0.0.1 is hij alleen bereikbaar op de computer waar de server draait.
+# Zet hem niet open op internet zonder https, zie de README.
+web:
+  aan: false
+  adres: 127.0.0.1
+  poort: 8765
+  link: http://localhost:8765

@@ -1,0 +1,82 @@
+# Link naar je webshop, voor /koop. Leeg = nog geen webshop.
+winkel: ''
+
+# Discord-kanalen voor de logs, via DiscordSRV. Leeg = uit.
+# Aankopen, /krat geef en neergezette kratten:
+discord-kanaal: staff-logs
+# Stemmen, gewonnen prijzen en leveringen:
+discord-kanaal-spelers: server-logs
+
+# Bij een prijs met een kleinere kans dan dit (in procenten) krijgt iedereen een berichtje.
+omroep-onder: 3
+
+stemmen:
+  # Deze links zien spelers bij /vote.
+  links:
+    - https://example.com/vote
+  krat: stem
+  aantal: 1
+  # Elke zoveelste stem levert ook een key voor een andere krat op. 0 = uit.
+  bonus-elke: 10
+  bonus-krat: goud
+
+# kans: hoe hoger, hoe vaker. Spelers zien het echte percentage in het menu.
+# kiezen: true betekent dat de speler zelf een item kiest. Er is dan geen kans.
+# te-koop: true werkt alleen samen met kiezen: true, zie de README.
+# commando: voert een command uit in plaats van het item te geven. {speler} is de naam.
+kratten:
+  stem:
+    naam: Stemkrat
+    kleur: green
+    icoon: CHEST
+    prijzen:
+      - {item: IRON_INGOT, aantal: 16, kans: 18}
+      - {item: GOLDEN_CARROT, aantal: 16, kans: 16}
+      - {item: EXPERIENCE_BOTTLE, aantal: 24, kans: 14}
+      - {item: GOLD_INGOT, aantal: 12, kans: 12}
+      - {item: ENDER_PEARL, aantal: 8, kans: 10}
+      - {item: FIREWORK_ROCKET, aantal: 32, kans: 9}
+      - {item: EMERALD, aantal: 8, kans: 8}
+      - {item: DIAMOND, aantal: 3, kans: 6}
+      - {item: GOLDEN_APPLE, aantal: 2, kans: 4}
+      - {item: DIAMOND_PICKAXE, aantal: 1, kans: 2, naam: Stemmershouweel, enchants: {efficiency: 4, unbreaking: 3}}
+      - {item: TOTEM_OF_UNDYING, aantal: 1, kans: 1}
+
+  goud:
+    naam: Gouden krat
+    kleur: gold
+    icoon: ENDER_CHEST
+    prijzen:
+      - {item: DIAMOND, aantal: 8, kans: 22}
+      - {item: EXPERIENCE_BOTTLE, aantal: 64, kans: 18}
+      - {item: GOLDEN_APPLE, aantal: 6, kans: 15}
+      - {item: ENCHANTED_BOOK, aantal: 1, kans: 12, enchants: {mending: 1}}
+      - {item: DIAMOND_SWORD, aantal: 1, kans: 10, naam: Gouden belofte, enchants: {sharpness: 5, looting: 3, unbreaking: 3}}
+      - {item: DIAMOND_PICKAXE, aantal: 1, kans: 10, naam: Diepgraver, enchants: {efficiency: 5, fortune: 3, unbreaking: 3}}
+      - {item: SHULKER_BOX, aantal: 1, kans: 6}
+      - {item: NETHERITE_INGOT, aantal: 1, kans: 4}
+      - {item: ENCHANTED_GOLDEN_APPLE, aantal: 1, kans: 2}
+      - {item: ELYTRA, aantal: 1, kans: 1}
+
+  # Alleen versiering, dus niemand wordt er sterker van. Daarom mag deze te koop zijn.
+  stijl:
+    naam: Stijlkrat
+    kleur: light_purple
+    icoon: PINK_SHULKER_BOX
+    kiezen: true
+    te-koop: true
+    prijzen:
+      - {item: MUSIC_DISC_PIGSTEP, aantal: 1}
+      - {item: MUSIC_DISC_OTHERSIDE, aantal: 1}
+      - {item: MUSIC_DISC_CREATOR, aantal: 1}
+      - {item: GOAT_HORN, aantal: 1}
+      - {item: DRAGON_HEAD, aantal: 1}
+      - {item: PLAYER_HEAD, aantal: 1, naam: Stijlvol hoofd}
+      - {item: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, aantal: 1}
+      - {item: WARD_ARMOR_TRIM_SMITHING_TEMPLATE, aantal: 1}
+      - {item: FLOW_BANNER_PATTERN, aantal: 1}
+      - {item: SKULL_BANNER_PATTERN, aantal: 1}
+      - {item: GLOW_ITEM_FRAME, aantal: 16}
+      - {item: NAME_TAG, aantal: 3}
+      - {item: PINK_PETALS, aantal: 64}
+      - {item: PEARLESCENT_FROGLIGHT, aantal: 32}

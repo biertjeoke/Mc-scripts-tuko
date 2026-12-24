@@ -1,0 +1,22 @@
+name: Kratten
+version: 0.2.0
+main: nl.mcscripts.kratten.Kratten
+api-version: '1.21'
+description: Kratten met keys die je krijgt door te stemmen of te kopen
+softdepend: [Votifier, DiscordSRV]
+commands:
+  krat:
+    description: Kratten en keys bekijken en openen
+    aliases: [kratten, crate, crates]
+    usage: /krat
+  leveringen:
+    description: Prijzen ophalen die niet in je inventory pasten
+    aliases: [levering]
+  vote:
+    description: Links om te stemmen
+    aliases: [stem]
+  koop:
+    description: Link naar de webshop
+    aliases: [store, shop]
+permissions:
+  kratten.beheer: {description: Kratten neerzetten en keys geven, default: op}
