@@ -1,0 +1,22 @@
+name: Plugins
+on:
+  push:
+    paths: ['terugblik/**', 'kratten/**', 'reizen/**', 'antixray/**', '.github/workflows/plugins.yml']
+permissions:
+  contents: read
+jobs:
+  bouwen:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [{map: terugblik, jar: Terugblik}, {map: kratten, jar: Kratten}, {map: reizen, jar: Reizen}, {map: antixray, jar: AntiXray}]
+    name: ${{ matrix.plugin.jar }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '21', cache: maven}
+      - run: mvn -B -ntp package
+        working-directory: ${{ matrix.plugin.map }}
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.plugin.jar }}', path: '${{ matrix.plugin.map }}/target/${{ matrix.plugin.jar }}.jar', if-no-files-found: error}
