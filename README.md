@@ -29,4 +29,4 @@ Alleen jij kunt op die server. Er wordt niets op je pc geinstalleerd.
 
 ## Status
 
-Bij elke wijziging draaien er automatische tests op een nagebootste server, en wordt de testserver op Windows opgebouwd. Dit is nog niet gebruikt op een server met veel spelers. Probeer het dus eerst op een testserver en maak een back-up.
+Bij elke wijziging draaien er automatische tests op een nagebootste server. Dit is nog niet gebruikt op een server met veel spelers. Probeer het dus eerst op een testserver en maak een back-up.
