@@ -1,0 +1,123 @@
+# /craft, /stonec, /oven en /brew
+
+command /craft:
+    permission: server.craft
+    executable by: players
+    trigger:
+        open workbench to player
+        serverLog("speler", player, "gebruikte /craft")
+
+command /stonec:
+    permission: server.stonec
+    executable by: players
+    trigger:
+        open stonecutter inventory to player
+        serverLog("speler", player, "gebruikte /stonec")
+
+# Een oven zonder blok in de wereld brandt niet. Daarom smelt /oven direct
+# wat je vasthoudt. Kosten: 1 coal per 8 items, net als in een gewone oven.
+command /oven:
+    permission: server.oven
+    executable by: players
+    trigger:
+        set {_item} to player's tool
+        if {_item} is raw iron:
+            set {_resultaat} to iron ingot
+        else if {_item} is raw gold:
+            set {_resultaat} to gold ingot
+        else if {_item} is raw copper:
+            set {_resultaat} to copper ingot
+        else if {_item} is minecraft:beef:
+            set {_resultaat} to cooked beef
+        else if {_item} is minecraft:chicken:
+            set {_resultaat} to cooked chicken
+        else if {_item} is minecraft:porkchop:
+            set {_resultaat} to cooked porkchop
+        else if {_item} is minecraft:mutton:
+            set {_resultaat} to cooked mutton
+        else if {_item} is potato:
+            set {_resultaat} to baked potato
+        else if {_item} is sand:
+            set {_resultaat} to glass
+        else if {_item} is cobblestone:
+            set {_resultaat} to stone
+        else:
+            send "&cDit item kun je niet smelten met /oven."
+            stop
+        set {_aantal} to item amount of player's tool
+        set {_kolen} to ceil({_aantal} / 8)
+        if player does not have {_kolen} of coal:
+            send "&cJe hebt %{_kolen}% coal nodig."
+            stop
+        remove {_kolen} of coal from player's inventory
+        set player's tool to {_aantal} of {_resultaat}
+        send "&a%{_aantal}% items gesmolten voor %{_kolen}% coal."
+        serverLog("speler", player, "maakte %{_aantal}% %{_resultaat}% met /oven")
+
+# Ook een brewing stand werkt niet zonder blok. /brew maakt daarom direct
+# 3 potions. Kosten: 3 lege flesjes, 1 nether wart en 1 ingredient.
+# De brandstof werkt zoals in Minecraft: 1 blaze powder is genoeg voor 20 keer.
+command /brew [<text>]:
+    permission: server.brew
+    executable by: players
+    trigger:
+        set {_id} to "%uuid of player%"
+        if arg-1 is "healing":
+            set {_ingredient} to glistering melon slice
+            set {_potion} to "healing"
+        else if arg-1 is "regeneration":
+            set {_ingredient} to ghast tear
+            set {_potion} to "regeneration"
+        else if arg-1 is "speed":
+            set {_ingredient} to sugar
+            set {_potion} to "swiftness"
+        else if arg-1 is "strength":
+            set {_ingredient} to blaze powder
+            set {_potion} to "strength"
+        else if arg-1 is "fire":
+            set {_ingredient} to magma cream
+            set {_potion} to "fire_resistance"
+        else if arg-1 is "night":
+            set {_ingredient} to golden carrot
+            set {_potion} to "night_vision"
+        else:
+            send "&7Gebruik: /brew healing, regeneration, speed, strength, fire of night"
+            if {brandstof::%{_id}%} is set:
+                send "&7Brandstof: nog &f%{brandstof::%{_id}%}% &7keer."
+            else:
+                send "&7Brandstof: leeg. Bij de volgende keer gaat er 1 blaze powder af."
+            stop
+
+        # Eerst alles controleren, dan pas items weghalen.
+        set {_vullen} to false
+        if {brandstof::%{_id}%} is not set:
+            set {_vullen} to true
+        if player does not have 3 glass bottles:
+            send "&cJe hebt 3 lege flesjes nodig."
+            stop
+        if player does not have 1 nether wart:
+            send "&cJe hebt 1 nether wart nodig."
+            stop
+        if player does not have {_ingredient}:
+            send "&cJe mist het ingredient: &f%{_ingredient}%"
+            stop
+        if {_vullen} is true:
+            # Bij strength is blaze powder ook het ingredient, dus dan zijn er 2 nodig.
+            set {_nodig} to 1
+            if {_potion} is "strength":
+                set {_nodig} to 2
+            if player does not have {_nodig} of blaze powder:
+                send "&cJe brandstof is op. Je hebt %{_nodig}% blaze powder nodig."
+                stop
+            remove 1 blaze powder from player's inventory
+            set {brandstof::%{_id}%} to 20
+
+        remove 3 glass bottles from player's inventory
+        remove 1 nether wart from player's inventory
+        remove {_ingredient} from player's inventory
+        execute console command "minecraft:give %name of player% minecraft:potion[potion_contents={potion:""minecraft:%{_potion}%""}] 3"
+        remove 1 from {brandstof::%{_id}%}
+        send "&aJe hebt 3 potions gemaakt. Brandstof: nog &f%{brandstof::%{_id}%}% &akeer."
+        if {brandstof::%{_id}%} <= 0:
+            delete {brandstof::%{_id}%}
+        serverLog("speler", player, "maakte 3 potions `%{_potion}%` met /brew")

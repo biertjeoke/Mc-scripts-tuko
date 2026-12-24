@@ -1,0 +1,47 @@
+# /sethome [naam], /home [naam], /delhome [naam]
+# Opslag: {homes::UUID::naam}
+
+options:
+    max-homes: 3
+
+command /sethome [<text="home">]:
+    description: Sla je huidige plek op als home
+    executable by: players
+    trigger:
+        # Alleen simpele namen, want "::" in een naam zou de opslag breken.
+        if arg-1 does not match "[A-Za-z0-9_-]{1,16}":
+            send "&cGebruik alleen letters, cijfers, _ en - (maximaal 16 tekens)."
+            stop
+        set {_id} to "%uuid of player%"
+        # Een bestaande home verplaatsen mag altijd.
+        if {homes::%{_id}%::%arg-1%} is not set:
+            if size of {homes::%{_id}%::*} >= {@max-homes}:
+                send "&cJe hebt al {@max-homes} homes. Verwijder er eerst een met /delhome."
+                stop
+        set {homes::%{_id}%::%arg-1%} to location of player
+        send "&aHome &f%arg-1% &ais opgeslagen."
+        serverLog("speler", player, "zette home `%arg-1%`")
+
+command /home [<text="home">]:
+    description: Ga naar een home
+    executable by: players
+    trigger:
+        set {_id} to "%uuid of player%"
+        if {homes::%{_id}%::%arg-1%} is not set:
+            send "&cDeze home bestaat niet."
+            if size of {homes::%{_id}%::*} > 0:
+                send "&7Jouw homes: &f%indices of {homes::%{_id}%::*}%"
+            stop
+        warmTeleport(player, {homes::%{_id}%::%arg-1%}, arg-1)
+
+command /delhome [<text="home">]:
+    description: Verwijder een home
+    executable by: players
+    trigger:
+        set {_id} to "%uuid of player%"
+        if {homes::%{_id}%::%arg-1%} is not set:
+            send "&cDeze home bestaat niet."
+            stop
+        delete {homes::%{_id}%::%arg-1%}
+        send "&aHome &f%arg-1% &ais verwijderd."
+        serverLog("speler", player, "verwijderde home `%arg-1%`")

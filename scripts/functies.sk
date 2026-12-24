@@ -1,0 +1,90 @@
+# Gedeelde functies. Alle andere scripts hebben dit bestand nodig.
+
+# Namen van de Discord-kanalen, zonder #.
+options:
+    kanaal-staff: staff-logs
+    kanaal-speler: server-logs
+
+# Schrijft een regel naar plugins/Skript/logs/<soort>.log en naar Discord.
+# soort is "staff" of "speler". Discord loopt via DiscordSRV, dus er staat
+# geen token of webhook in deze scripts.
+function serverLog(soort: text, wie: offlineplayer, tekst: text):
+    log "%name of {_wie}% (%uuid of {_wie}%) %{_tekst}%" to "%{_soort}%.log"
+    if plugin "DiscordSRV" is not enabled:
+        stop
+    if {_soort} is "staff":
+        set {_kanaal} to "{@kanaal-staff}"
+    else:
+        set {_kanaal} to "{@kanaal-speler}"
+    execute console command "discordsrv broadcast #%{_kanaal}% `%name of {_wie}%` %{_tekst}%"
+
+# Teleporteert een speler na 3 seconden, als hij stil blijft staan.
+function warmTeleport(p: player, doel: location, naam: text):
+    set {_start} to location of {_p}
+    send "&7Je gaat over 3 seconden naar &f%{_naam}%&7. Blijf stilstaan." to {_p}
+    wait 3 seconds
+    if {_p} is offline:
+        stop
+    if world of {_p} is not world of {_start}:
+        send "&cTeleport geannuleerd." to {_p}
+        stop
+    if distance between location of {_p} and {_start} > 1:
+        send "&cTeleport geannuleerd, je hebt bewogen." to {_p}
+        stop
+    teleport {_p} to {_doel}
+    send "&aJe bent naar &f%{_naam}% &agebracht." to {_p}
+    serverLog("speler", {_p}, "ging naar `%{_naam}%`")
+
+# Naam van een item met enchantments, zonder aantal.
+function itemNaam(i: item) :: text:
+    set {_ench::*} to enchantments of {_i}
+    if {_ench::*} is set:
+        return "%type of {_i}% (%{_ench::*}%)"
+    return "%type of {_i}%"
+
+# Telt per soort item hoeveel er in een kist zit.
+# Resultaat: {tel::<sleutel>::<itemnaam>} = aantal
+function telItems(sleutel: text, inv: inventory):
+    delete {tel::%{_sleutel}%::*}
+    loop integers from 0 to 26:
+        set {_slot} to loop-value
+        delete {_item}
+        set {_item} to slot {_slot} of {_inv}
+        if {_item} is set:
+            if {_item} is not air:
+                set {_naam} to itemNaam({_item})
+                add item amount of {_item} to {tel::%{_sleutel}%::%{_naam}%}
+
+# Logt een lijst in stukken van 12, zodat een bericht niet te lang wordt.
+function logLijst(soort: text, wie: offlineplayer, kop: text, regels: texts):
+    set {_i} to 0
+    loop {_regels::*}:
+        add 1 to {_i}
+        if {_deel} is set:
+            set {_deel} to "%{_deel}%, %loop-value%"
+        else:
+            set {_deel} to "%loop-value%"
+        if mod({_i}, 12) is 0:
+            serverLog({_soort}, {_wie}, "%{_kop}%: %{_deel}%")
+            delete {_deel}
+    if {_deel} is set:
+        serverLog({_soort}, {_wie}, "%{_kop}%: %{_deel}%")
+
+# Logt het verschil tussen twee tellingen.
+function logVerschil(soort: text, wie: offlineplayer, voor: text, na: text, kopErbij: text, kopEraf: text):
+    loop {tel::%{_na}%::*}:
+        set {_verschil} to loop-value
+        if {tel::%{_voor}%::%loop-index%} is set:
+            set {_verschil} to loop-value - {tel::%{_voor}%::%loop-index%}
+        if {_verschil} > 0:
+            add "%{_verschil}%x %loop-index%" to {_erbij::*}
+    loop {tel::%{_voor}%::*}:
+        set {_verschil} to loop-value
+        if {tel::%{_na}%::%loop-index%} is set:
+            set {_verschil} to loop-value - {tel::%{_na}%::%loop-index%}
+        if {_verschil} > 0:
+            add "%{_verschil}%x %loop-index%" to {_eraf::*}
+    if {_erbij::*} is set:
+        logLijst({_soort}, {_wie}, {_kopErbij}, {_erbij::*})
+    if {_eraf::*} is set:
+        logLijst({_soort}, {_wie}, {_kopEraf}, {_eraf::*})

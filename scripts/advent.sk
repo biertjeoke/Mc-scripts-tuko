@@ -1,0 +1,129 @@
+# /advent: elke dag een pakketje. Je hoeft alleen de begin- en einddatum in te
+# vullen. De rest gaat vanzelf: het aantal vakjes, welke dag open mag en de
+# cadeaus. Een pakketje kan alleen op zijn eigen dag open.
+# Opslag: {advent::UUID::begindatum::dag}
+
+options:
+    # Jaar, maand, dag. De einddag telt mee. Maximaal 54 dagen.
+    begin: date(2026, 12, 1)
+    eind: date(2026, 12, 31)
+
+# De cadeaus gaan op volgorde en beginnen daarna opnieuw. De laatste dag is
+# altijd het grote cadeau. Voeg gerust regels toe.
+on script load:
+    delete {-cadeaus::*}
+    add 5 of golden carrot to {-cadeaus::*}
+    add 16 of experience bottle to {-cadeaus::*}
+    add 12 of iron ingot to {-cadeaus::*}
+    add 32 of torch to {-cadeaus::*}
+    add 2 of golden apple to {-cadeaus::*}
+    add 8 of ender pearl to {-cadeaus::*}
+    add 3 of diamond to {-cadeaus::*}
+    set {-cadeau-laatste} to 10 of diamond
+
+function adventAantal() :: number:
+    set {_verschil} to difference between {@begin} and {@eind}
+    set {_dagen} to {_verschil} / 1 day
+    return round({_dagen}) + 1
+
+# Welke dag het vandaag is: 1 op de begindatum. 0 of lager is te vroeg.
+function adventVandaag() :: number:
+    set {_j} to now formatted as "yyyy"
+    set {_m} to now formatted as "M"
+    set {_d} to now formatted as "d"
+    set {_jaar} to {_j} parsed as integer
+    set {_maand} to {_m} parsed as integer
+    set {_dag} to {_d} parsed as integer
+    set {_vandaag} to date({_jaar}, {_maand}, {_dag})
+    set {_begin} to {@begin}
+    if {_vandaag} < {_begin}:
+        return 0
+    set {_verschil} to difference between {_begin} and {_vandaag}
+    set {_dagen} to {_verschil} / 1 day
+    return round({_dagen}) + 1
+
+function adventCadeau(dag: number) :: item:
+    if {_dag} is adventAantal():
+        return {-cadeau-laatste}
+    set {_hoeveel} to size of {-cadeaus::*}
+    set {_nr} to mod({_dag} - 1, {_hoeveel})
+    set {_nr} to floor({_nr} + 1)
+    return {-cadeaus::%{_nr}%}
+
+command /advent:
+    executable by: players
+    trigger:
+        set {_aantal} to adventAantal()
+        set {_vandaag} to adventVandaag()
+        if {_aantal} is not between 1 and 54:
+            send "&cDe datums van de adventskalender kloppen niet."
+            stop
+        set {_begin} to {@begin}
+        set {_begintekst} to {_begin} formatted as "d-M-yyyy"
+        if {_vandaag} < 1:
+            send "&cDe adventskalender begint op %{_begintekst}%."
+            stop
+        if {_vandaag} > {_aantal}:
+            send "&cDe adventskalender is afgelopen."
+            stop
+        set {_id} to "%uuid of player%"
+        set {_reeks} to {@begin} formatted as "yyyy-MM-dd"
+        set {_rijen} to ceil({_aantal} / 9)
+        set {_inv} to a new chest inventory named "Adventskalender" with {_rijen} rows
+        loop integers from 1 to {_aantal}:
+            set {_dag} to loop-value
+            set {_slot} to {_dag} - 1
+            if {advent::%{_id}%::%{_reeks}%::%{_dag}%} is set:
+                set slot {_slot} of {_inv} to lime stained glass pane named "&aDag %{_dag}%: geopend"
+            else if {_dag} is {_vandaag}:
+                set slot {_slot} of {_inv} to chest named "&6Dag %{_dag}%: klik om te openen"
+            else if {_dag} < {_vandaag}:
+                set slot {_slot} of {_inv} to gray stained glass pane named "&7Dag %{_dag}%: gemist"
+            else:
+                set {_dagen} to {_slot} * 1 day
+                set {_datum} to {_dagen} after {_begin}
+                set {_datumtekst} to {_datum} formatted as "d-M"
+                set slot {_slot} of {_inv} to red stained glass pane named "&cDag %{_dag}%: open op %{_datumtekst}%"
+        open {_inv} to player
+        set metadata value "advent" of player to true
+
+on inventory close:
+    if player has metadata value "advent":
+        delete metadata value "advent" of player
+
+on inventory drag:
+    if player has metadata value "advent":
+        cancel event
+
+on inventory click:
+    if player has metadata value "advent":
+        cancel event
+        set {_slot} to raw index of event-slot
+        if {_slot} is not set:
+            stop
+        set {_dag} to {_slot} + 1
+        set {_aantal} to adventAantal()
+        if {_dag} > {_aantal}:
+            stop
+        # Opnieuw uitrekenen: het menu kan open staan terwijl het middernacht wordt.
+        set {_vandaag} to adventVandaag()
+        set {_id} to "%uuid of player%"
+        set {_reeks} to {@begin} formatted as "yyyy-MM-dd"
+        if {advent::%{_id}%::%{_reeks}%::%{_dag}%} is set:
+            send "&cDit pakketje heb je al geopend." to player
+            stop
+        if {_dag} < {_vandaag}:
+            send "&cDit pakketje heb je gemist. Je kunt het alleen op de dag zelf openen." to player
+            stop
+        if {_dag} > {_vandaag}:
+            send "&cDit pakketje mag nog niet open." to player
+            stop
+        set {_cadeau} to adventCadeau({_dag})
+        if player cannot hold {_cadeau}:
+            send "&cMaak eerst plek in je inventory." to player
+            stop
+        set {advent::%{_id}%::%{_reeks}%::%{_dag}%} to true
+        give player {_cadeau}
+        set slot {_slot} of current inventory of player to lime stained glass pane named "&aDag %{_dag}%: geopend"
+        send "&aJe kreeg &f%{_cadeau}%&a. Morgen is er weer een pakketje!" to player
+        serverLog("speler", player, "opende advent-pakketje %{_dag}% en kreeg %{_cadeau}%")

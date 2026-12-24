@@ -1,0 +1,31 @@
+# /sgive <speler> <aantal> <item>
+# Voor staff die items nodig heeft zonder creative. Elke give wordt gelogd in
+# plugins/Skript/logs/staff.log en op Discord, en gemeld aan staff met
+# server.sgive.notify.
+
+options:
+    max-aantal: 640
+
+command /sgive <player> <integer> <itemtype>:
+    description: Geef een item en leg dit vast in de logs
+    usage: /sgive speler aantal item, bijvoorbeeld /sgive Steve 16 oak log
+    permission: server.sgive
+    executable by: players
+    trigger:
+        if arg-2 is not between 1 and {@max-aantal}:
+            send "&cKies een aantal van 1 tot en met {@max-aantal}."
+            stop
+        set {_ontvanger} to arg-1
+        set {_items} to arg-2 of arg-3
+        set {_naam} to "%arg-2%x %itemNaam({_items})%"
+        if {_ontvanger} cannot hold {_items}:
+            send "&c%name of {_ontvanger}% heeft niet genoeg plek."
+            stop
+        # Eerst loggen, dan pas geven. Zo is er nooit een give zonder log.
+        serverLog("staff", player, "gaf %{_naam}% aan `%name of {_ontvanger}%`")
+        give {_ontvanger} {_items}
+        send "&aJe gaf &f%{_naam}% &aaan &f%name of {_ontvanger}%&a. Dit is gelogd."
+        loop all players:
+            if loop-player has permission "server.sgive.notify":
+                if loop-player is not player:
+                    send "&8[&6Staff&8] &f%name of player% &7gaf &f%{_naam}% &7aan &f%name of {_ontvanger}%" to loop-player

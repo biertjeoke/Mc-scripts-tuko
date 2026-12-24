@@ -1,0 +1,66 @@
+# /pv [nummer]: eigen kluizen van 3 rijen. /pv is hetzelfde als /pv 1.
+# Opslag: {kluis::UUID::nummer::slot}
+
+options:
+    aantal: 4
+
+# Metadata verdwijnt bij een restart. Daardoor kan een oude status er nooit
+# voor zorgen dat een gewone kist als kluis wordt opgeslagen.
+function slaKluisOp(p: player, nr: number, inv: inventory):
+    set {_id} to "%uuid of {_p}%"
+    delete {kluis::%{_id}%::%{_nr}%::*}
+    loop integers from 0 to 26:
+        set {_slot} to loop-value
+        if slot {_slot} of {_inv} is not air:
+            set {kluis::%{_id}%::%{_nr}%::%{_slot}%} to slot {_slot} of {_inv}
+
+# Slaat de kluis op en logt wat er sinds het openen in en uit ging.
+function kluisDicht(p: player, nr: number, inv: inventory):
+    slaKluisOp({_p}, {_nr}, {_inv})
+    set {_id} to "%uuid of {_p}%"
+    telItems("pv-na-%{_id}%", {_inv})
+    logVerschil("speler", {_p}, "pv-voor-%{_id}%", "pv-na-%{_id}%", "legde in kluis %{_nr}%", "haalde uit kluis %{_nr}%")
+    # Nieuwe beginstand, voor als de kluis na een reload nog open staat.
+    telItems("pv-voor-%{_id}%", {_inv})
+
+command /pv [<integer=1>]:
+    usage: /pv nummer, van 1 tot en met {@aantal}
+    permission: server.pv
+    executable by: players
+    trigger:
+        set {_nr} to arg-1
+        if {_nr} is not between 1 and {@aantal}:
+            send "&cJe hebt kluis 1 tot en met {@aantal}. Bijvoorbeeld: /pv 2"
+            stop
+        set {_id} to "%uuid of player%"
+
+        # De oude /pv had maar een kluis. Die wordt een keer overgezet naar kluis 1.
+        if {pv::%{_id}%::*} is set:
+            loop integers from 0 to 26:
+                set {_slot} to loop-value
+                if {pv::%{_id}%::%{_slot}%} is set:
+                    set {kluis::%{_id}%::1::%{_slot}%} to {pv::%{_id}%::%{_slot}%}
+            delete {pv::%{_id}%::*}
+
+        set {_inv} to a new chest inventory named "Kluis %{_nr}%" with 3 rows
+        loop integers from 0 to 26:
+            set {_slot} to loop-value
+            if {kluis::%{_id}%::%{_nr}%::%{_slot}%} is set:
+                set slot {_slot} of {_inv} to {kluis::%{_id}%::%{_nr}%::%{_slot}%}
+        telItems("pv-voor-%{_id}%", {_inv})
+        open {_inv} to player
+        set metadata value "pv" of player to {_nr}
+        serverLog("speler", player, "opende kluis %{_nr}%")
+
+on inventory close:
+    if player has metadata value "pv":
+        set {_nr} to metadata value "pv" of player
+        delete metadata value "pv" of player
+        kluisDicht(player, {_nr}, event-inventory)
+
+# Ook opslaan bij een reload of stop terwijl de kluis nog open staat.
+on script unload:
+    loop all players:
+        if loop-player has metadata value "pv":
+            set {_nr} to metadata value "pv" of loop-player
+            kluisDicht(loop-player, {_nr}, current inventory of loop-player)

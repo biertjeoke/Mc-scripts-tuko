@@ -1,0 +1,17 @@
+# /heal [speler]: leven en honger vol, en vuur uit
+
+command /heal [<player>]:
+    permission: server.heal
+    executable by: players
+    trigger:
+        if arg-1 is set:
+            set {_p} to arg-1
+        else:
+            set {_p} to player
+        heal {_p}
+        set food level of {_p} to 10
+        extinguish {_p}
+        send "&aJe bent weer helemaal gezond." to {_p}
+        if {_p} is not player:
+            send "&aJe hebt &f%name of {_p}% &agenezen."
+        serverLog("staff", player, "genas `%name of {_p}%` met /heal")

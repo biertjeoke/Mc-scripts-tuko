@@ -1,0 +1,27 @@
+# /daily: elke dag een beloning. De adventskalender staat in advent.sk en
+# stemmen gaat via de plugin Kratten.
+
+command /daily:
+    executable by: players
+    trigger:
+        set {_id} to "%uuid of player%"
+        if {daily::%{_id}%::laatst} is set:
+            if time since {daily::%{_id}%::laatst} < 24 hours:
+                set {_klaar} to 24 hours after {daily::%{_id}%::laatst}
+                send "&cJe kunt weer claimen over &f%time until {_klaar}%&c."
+                stop
+            # Langer dan 48 uur niet geweest: de reeks begint opnieuw.
+            if time since {daily::%{_id}%::laatst} > 48 hours:
+                delete {daily::%{_id}%::reeks}
+        if player cannot hold 5 iron ingots:
+            send "&cMaak eerst plek in je inventory."
+            stop
+        set {daily::%{_id}%::laatst} to now
+        add 1 to {daily::%{_id}%::reeks}
+        give player 5 iron ingots
+        send "&aBeloning geclaimd! Reeks: &f%{daily::%{_id}%::reeks}% &adag(en)."
+        # Elke zevende dag een extra beloning.
+        if mod({daily::%{_id}%::reeks}, 7) is 0:
+            give player 2 diamonds
+            send "&bBonus voor 7 dagen op rij: 2 diamonds!"
+        serverLog("speler", player, "claimde /daily, reeks %{daily::%{_id}%::reeks}%")

@@ -1,0 +1,35 @@
+# /spawn en /lobby, plus /setspawn en /setlobby voor staff
+
+command /setspawn:
+    permission: server.setspawn
+    executable by: players
+    trigger:
+        set {server::spawn} to location of player
+        send "&aSpawn ingesteld."
+        serverLog("staff", player, "verplaatste de spawn")
+
+command /setlobby:
+    permission: server.setspawn
+    executable by: players
+    trigger:
+        set {server::lobby} to location of player
+        send "&aLobby ingesteld."
+        serverLog("staff", player, "verplaatste de lobby")
+
+command /spawn:
+    executable by: players
+    trigger:
+        if {server::spawn} is not set:
+            send "&cEr is nog geen spawn ingesteld."
+            stop
+        warmTeleport(player, {server::spawn}, "spawn")
+
+# De lobby is een plek op dezelfde server. Is het een aparte server achter een
+# proxy, vervang dan de laatste regel door: connect player to proxy server "lobby"
+command /lobby:
+    executable by: players
+    trigger:
+        if {server::lobby} is not set:
+            send "&cEr is nog geen lobby ingesteld."
+            stop
+        warmTeleport(player, {server::lobby}, "lobby")
