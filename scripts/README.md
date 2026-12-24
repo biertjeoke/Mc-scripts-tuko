@@ -2,7 +2,6 @@
 
 Kleine commands voor een Minecraft-server, gemaakt met [Skript](https://github.com/SkriptLang/Skript). Getest met Paper 1.21.11 en Skript 2.17.2.
 
-De automatische tests draaien op een nagebootste server. Test de plugin eerst op een testserver.
 ## Commands
 
 | Command | Wat het doet | Permission |
